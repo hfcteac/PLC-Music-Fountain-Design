@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "audio": {
+    "device": "",
+    "samplerate": 48000,
+    "blocksize": 512,
+    "n_fft": 2048,
+    "hop": 512
+  },
+  "mapping": {
+    "input_gain": 1.0,
+    "attack_ms": 60.0,
+    "release_ms": 220.0,
+    "w_low": 1.0,
+    "w_mid": 0.55,
+    "w_high": 0.15,
+    "mode": "follow",
+    "lead_ms": 1500.0,
+    "rpm_min": 80.0,
+    "rpm_max": 1500.0,
+    "curve": 1.0,
+    "f_max": 50.0,
+    "vfd_ramp_s": 5.0,
+    "accel_scale": 0.85,
+    "smooth_ms": 450.0,
+    "swell_beats": 2,
+    "swell_gain": 0.18,
+    "swell_decay_s": 1.4,
+    "adapt_window_s": 8.0,
+    "gate": 0.05,
+    "silence_stop_s": 2.5,
+    "manual": false,
+    "manual_rpm": 0.0
+  },
+  "lights": {
+    "mode": "band",
+    "brightness": 0.8,
+    "count": 8
+  },
+  "plc": {
+    "enabled": false,
+    "host": "192.168.0.10",
+    "port": 502,
+    "unit": 1,
+    "bind_ip": "",
+    "base": 0,
+    "speed_offset": 0,
+    "fb_speed_offset": 1,
+    "fb_encoder_offset": 2,
+    "cmd_offset": 3,
+    "status_offset": 4,
+    "hb_offset": 5,
+    "light_offset": 6,
+    "speed_limit": 1500,
+    "light_scale": 1000,
+    "run_command": 1151,
+    "stop_command": 1150,
+    "start_arm_delay_s": 0.25,
+    "heartbeat": true
+  },
+  "media": {
+    "playlist": [
+      "media/麦浪.mp3",
+      "media/欢.mp3"
+    ],
+    "index": 0,
+    "volume": 0.8,
+    "mode": "file"
+  }
+}

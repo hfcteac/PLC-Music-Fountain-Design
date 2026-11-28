@@ -1,0 +1,11 @@
+numpy>=1.24
+PyQt6>=6.5
+pyqtgraph>=0.13
+sounddevice>=0.4.6
+soundcard>=0.4.6
+comtypes>=1.2
+soundfile>=0.12
+imageio-ffmpeg>=0.5
+opencv-python>=4.7
+psutil>=5.9
+pymodbus>=3.5,<4
