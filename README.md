@@ -5,7 +5,9 @@
 电脑负责播放音乐 / 视频、分析音频、提取节拍与能量，把转速和灯光通过
 **Modbus TCP** 写给 PLC，PLC 再驱动 G120 变频器控制电机，让水柱跟着音乐起伏。
 
-- 无需懂编程即可运行：双击 `software/run.bat`
+- **不想装环境？** 直接去 [dist/](dist/) 下载两个分卷，双击「一键合并并解压.bat」即可运行
+- **想看源码？** 在 [software/](software/)，双击 `run.bat` 运行
+- **想改 PLC 程序？** TIA Portal V16 打开 [77/77.ap16](77/77.ap16)
 - 全部算法、界面、上位机代码开源
 - 附带 G120 状态字参考资料与完整技术文档
 
@@ -87,6 +89,15 @@ PLC-Music-Fountain-Design/
 │   └── media/                  演示曲目（2 首）
 │       ├── 麦浪.mp3
 │       └── 欢.mp3
+├── dist/                       已打包的可执行程序（免安装 Python）
+│   ├── MusicPond-portable.zip.001   分卷 1（90 MB）
+│   ├── MusicPond-portable.zip.002   分卷 2（27 MB）
+│   ├── 一键合并并解压.bat            双击即可合并解压并运行
+│   └── 使用说明.txt
+├── 77/                         PLC 程序（TIA Portal V16 工程）
+│   ├── 77.ap16                 工程文件，用 TIA Portal 打开
+│   ├── System/  IM/  Vci/      系统数据、HMI、通讯配置
+│   └── ...
 └── docs/
     ├── 项目详情.md              完整技术文档（算法、参数、测试记录）
     └── 状态字IW68.txt           G120 状态字 ZSW1 逐位说明
@@ -96,20 +107,43 @@ PLC-Music-Fountain-Design/
 
 ## 4. 快速开始
 
-### 4.1 环境要求
+### 4.1 方式一：直接运行打包版（无需 Python）
+
+适合只想用、不想装环境的电脑。
+
+1. 进入 `dist/` 目录
+2. 把 **两个分卷都下载** 到同一个文件夹（少一个都解压不出来）：
+   - `MusicPond-portable.zip.001`
+   - `MusicPond-portable.zip.002`
+3. 双击 **`一键合并并解压.bat`**，脚本会自动合并、解压并启动程序
+
+> 为什么分卷：GitHub 单个文件限制 100 MB，完整程序压缩后 116 MB，所以切成两卷。
+> 脚本会校验两卷齐全再合并，合并后的压缩包与原始打包结果完全一致（SHA256 已验证）。
+>
+> 手动合并的办法：在该目录执行
+> `copy /b MusicPond-portable.zip.001 + MusicPond-portable.zip.002 MusicPond-portable.zip`
+> 然后右键解压。
+
+解压后的正确结构（`_internal` 约 300 MB，**不能删、不能只拷 exe**）：
+
+```
+dist\MusicPond\
+    MusicPond.exe
+    _internal\      ← OpenCV、Qt、NumPy、ffmpeg 等全部依赖
+```
+
+### 4.2 方式二：从源码运行
 
 - Windows 10 / 11
 - Python 3.8 及以上
 - 能正常出声的声卡（实时回环模式需要）
 
-### 4.2 安装依赖
+安装依赖：
 
 ```bat
 cd software
 pip install -r requirements.txt
 ```
-
-### 4.3 修改启动脚本
 
 打开 `software/run.bat`，把这一行改成你自己的 Python 路径：
 
@@ -129,9 +163,7 @@ set "PY=python"
 set "PY=C:\Python311\python.exe"
 ```
 
-### 4.4 运行
-
-双击 `software/run.bat` 即可。
+然后双击 `software/run.bat` 运行。
 
 ---
 
@@ -170,9 +202,38 @@ set "PY=C:\Python311\python.exe"
 
 ---
 
-## 6. 控制算法要点
+## 6. PLC 程序（TIA Portal 工程）
 
-### 6.1 为什么不能让水柱"打拍子"
+`77/` 目录是配套的 PLC 程序，用 **TIA Portal V16** 打开：
+
+```
+77\
+├── 77.ap16              工程文件，双击用 TIA Portal 打开
+├── System\              工程系统数据
+├── IM\                  硬件配置、HMI 数据
+├── Vci\                 通讯与变量接口
+├── AdditionalFiles\     GSD 文件（含 G120 的 GSDML）
+├── UserFiles\           用户文件
+├── XRef\                交叉引用
+├── Logs\  TMP\          运行日志与临时文件
+```
+
+PLC 侧需要实现的内容与上位机约定一致：
+
+1. 建立 Modbus TCP 服务端（`MB_SERVER`），保持寄存器区起始地址与 `software/config.json` 的 `plc.base` 对应
+2. 把 40001 的转速值换算成 G120 可接受的形式（如 0–27648 标定值）后写入变频器
+3. 把 G120 的转速、编码器转速、状态字 ZSW1 分别写入 40002 / 40003 / 40005
+4. 40004 的控制字按位转发给 G120（`0x047F` 运行 / `0x047E` 停止）
+5. 40007–40014 驱动 8 路灯光
+
+GSD 文件在 `77\AdditionalFiles\GSD\gsdml-v2.31-siemens-sinamics_g120-20170904.xml`，
+如果 TIA 提示缺少 G120 设备描述，可在 TIA 的"选项 → 管理通用站描述文件"里导入它。
+
+---
+
+## 7. 控制算法要点
+
+### 7.1 为什么不能让水柱"打拍子"
 
 实测 G120 从 0 加到 1500 rpm 约需 **5 秒**，即约 **300 rpm/s**。
 
@@ -199,7 +260,7 @@ set "PY=C:\Python311\python.exe"
 | 起伏周期 | 2 拍 | 每几拍抬一次起伏，1≈每拍，4≈每小节 |
 | 起伏回落 | 1.4 s | 一次起伏回落所需时间 |
 
-### 6.2 提前量
+### 7.2 提前量
 
 提前量用于补偿"变频器斜坡 + 水柱上升"的总延迟：
 
@@ -209,7 +270,7 @@ set "PY=C:\Python311\python.exe"
 
 ---
 
-## 7. 界面说明
+## 8. 界面说明
 
 主曲线纵轴直接是**转速（rpm）**：
 
@@ -233,7 +294,7 @@ set "PY=C:\Python311\python.exe"
 
 ---
 
-## 8. 常见问题
+## 9. 常见问题
 
 **Q：点"启动控制"后 40004 显示 0x047E，是没启动吗？**
 
@@ -256,23 +317,25 @@ set "PY=C:\Python311\python.exe"
 
 ---
 
-## 9. 文档
+## 10. 文档
 
 - [docs/项目详情.md](docs/项目详情.md) —— 完整技术文档：架构、音频分析、映射算法、参数表、版本记录
 - [docs/状态字IW68.txt](docs/状态字IW68.txt) —— G120 状态字 ZSW1 逐位说明
+- [dist/使用说明.txt](dist/使用说明.txt) —— 打包版怎么合并、怎么解压、常见问题
 
 ---
 
-## 10. 已知限制
+## 11. 已知限制
 
 1. 单电机只有一个控制自由度，无法实现多喷头编舞
 2. 转速寄存器按 0–1500 rpm 直接写入；若 PLC 需要 0–27648 等标定值，需在 PLC 侧换算
 3. 灯光默认量程 0–1000，若灯控要求 0–255 需修改 `light_scale`
 4. 现场参数（斜坡时间、提前量、最低/最高转速）需按实际水泵标定
 5. 仓库内仅附带 2 首演示曲目，其余音频/视频请自行放入 `software/media/`
+6. 打包版基于 Python 3.8.3 64 位制作，仅支持 64 位 Windows
 
 ---
 
-## 11. 许可证
+## 12. 许可证
 
 本项目基于 [GNU General Public License v3.0](LICENSE) 发布。
