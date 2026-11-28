@@ -1,0 +1,63 @@
+========================================
+  MusicPond 便携版说明
+========================================
+
+这里放的是已经打包好的可执行程序（免安装 Python）。
+
+【为什么分成两个文件】
+GitHub 单个文件限制 100 MB，所以完整压缩包被切成两卷：
+    MusicPond-portable.zip.001   （90 MB，必须下载）
+    MusicPond-portable.zip.002   （27 MB，必须下载）
+两份都下载完才能用，少一个都解压不出来。
+
+
+【怎么用】
+
+方法一（推荐，最简单）
+  1. 把 .001 和 .002 两个文件下载到同一个文件夹
+  2. 双击「一键合并并解压.bat」
+  3. 脚本会自动合并、解压，并启动程序
+
+方法二（手动）
+  1. 把 .001 和 .002 下载到同一个文件夹
+  2. 在该文件夹打开命令提示符，执行：
+         copy /b MusicPond-portable.zip.001 + MusicPond-portable.zip.002 MusicPond-portable.zip
+  3. 右键 MusicPond-portable.zip → 全部解压缩
+  4. 进入解压出来的 MusicPond 文件夹，双击 MusicPond.exe
+
+
+【解压后应该是什么样】
+
+    MusicPond\
+        MusicPond.exe              ← 双击这个运行
+        _internal\                 ← 运行库（约 300 MB，不能删）
+            cv2\
+            imageio_ffmpeg\
+            numpy\
+            PyQt6\
+            ...
+
+如果解压后只有 MusicPond.exe、没有 _internal 文件夹，
+说明压缩包不完整，请重新下载两卷并重新合并。
+
+_internal 文件夹里包含了 OpenCV、Qt、NumPy、ffmpeg 等全部依赖，
+不要删除、不要只拷 MusicPond.exe 到别处，否则会报错无法启动。
+
+
+【关于源码运行】
+如果不想用打包版，也可以用源码运行（功能完全一样）：
+
+    cd software
+    pip install -r requirements.txt
+    修改 run.bat 里的 Python 路径
+    双击 run.bat
+
+
+【首次运行提示】
+- Windows 可能弹出「已保护你的电脑」，点「更多信息」→「仍要运行」
+- 程序需要声卡；实时回环模式要求电脑正在出声
+
+
+【打包环境】
+Python 3.8.3 (64-bit) + PyInstaller
+打包日期：2026-11-27
